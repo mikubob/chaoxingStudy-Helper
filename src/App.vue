@@ -59,6 +59,13 @@
                 <el-option label="作业" value="homework" />
               </el-select>
             </div>
+            <div style="margin-top: 10px">
+              浏览器：
+              <el-select v-model="browserType" aria-label="浏览器" style="width: 50%; margin-left: 10%">
+                <el-option label="Google Chrome" value="chrome" />
+                <el-option label="Microsoft Edge" value="edge" />
+              </el-select>
+            </div>
           </div>
           <div style="flex: 1; color: #666; font-size: 12px">
             <div style="font-weight: bold; margin-bottom: 10px">免责声明：</div>
@@ -107,11 +114,12 @@ const openaiApiKey = ref(initialSettings.openaiApiKey ?? '')
 const imageHosting = ref(initialSettings.imageHosting ?? false)
 const allImages = ref(initialSettings.allImages ?? false)
 const taskType = ref(initialSettings.taskType)
+const browserType = ref(initialSettings.browserType ?? 'chrome')
 const settingsError = ref(settingsLoadFailed ? '无法读取本地配置，已使用默认设置。' : '')
 
 const settings = {
   username, password, cxurl, tyapi, provider, modelNames, visionModels,
-  serviceUrls, openaiApiKey, imageHosting, allImages, taskType,
+  serviceUrls, openaiApiKey, imageHosting, allImages, taskType, browserType,
 }
 
 watch(Object.values(settings), async () => {
@@ -131,6 +139,7 @@ const runCmd = () => {
     `--password=${password.value}`,
     `--url=${cxurl.value}`,
     `--homework=${taskType.value === 'homework' ? 'y' : 'n'}`,
+    `--browser=${browserType.value}`,
     `--provider=${provider.value}`,
     `--model=${modelNames.value[provider.value].trim()}`,
   ]

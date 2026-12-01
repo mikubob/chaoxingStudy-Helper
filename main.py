@@ -29,6 +29,7 @@ default_text_models = {'tongyi': 'qwen-max', 'ollama': 'qwen2:latest', 'openai':
 api_url = ''
 image_hosting = False
 all_images = False
+browser_names = {'chrome': 'Chrome', 'edge': 'Microsoft Edge'}
 arg = sys.argv
 if len(arg) < 2:
     username = input('请输入超星账号:')
@@ -57,6 +58,9 @@ if len(arg) < 2:
     default_model = default_text_models[modelAi]
     model_prompt = f"文本模型（默认 {default_model}）：" if default_model else "文本模型名称："
     model_name = input(model_prompt).strip() or default_model
+    browser_type = input('浏览器（chrome/edge，默认 chrome）：').strip().lower() or 'chrome'
+    if browser_type not in browser_names:
+        sys.exit('请选择 chrome 或 edge。')
 else:
     parser = argparse.ArgumentParser()
 
@@ -65,6 +69,7 @@ else:
     parser.add_argument('--url')
     parser.add_argument('--api')
     parser.add_argument('--homework')
+    parser.add_argument('--browser', choices=browser_names, default='chrome', help='浏览器，默认 chrome')
     parser.add_argument('--provider', choices=default_text_models, default='tongyi', help='模型服务')
     parser.add_argument('--model', help='文本模型名称，留空使用所选服务的默认值')
     parser.add_argument('--ollama-url', default=default_ollama_url, help='Ollama 服务地址')
@@ -87,6 +92,7 @@ else:
     image_hosting = args.image_hosting
     all_images = args.all_images
     homework = args.homework
+    browser_type = args.browser
 
 if modelAi == 'tongyi' and not api_key:
     print('请填写通义千问 API Token。')
@@ -135,16 +141,27 @@ def start_chrome():
         options.binary_location = ''
         return webdriver.Chrome(options=options)
 
-print("浏览器启动中...")
+def start_edge():
+    # Selenium 4.31 默认使用微软已停用的 EdgeDriver 下载地址。
+    os.environ.setdefault('SE_DRIVER_MIRROR_URL', 'https://msedgedriver.microsoft.com/')
+    options = webdriver.EdgeOptions()
+    options.add_experimental_option('detach', True)
+    return webdriver.Edge(options=options)
+
+
+browser_name = browser_names[browser_type]
+print(f'正在启动 {browser_name}...')
 try:
-    browser = start_chrome()
+    browser = start_edge() if browser_type == 'edge' else start_chrome()
 except NoSuchDriverException:
-    print('无法获取与 Chrome 匹配的驱动。请确认 Chrome 已安装，并联网重试。')
+    print(f'无法获取与 {browser_name} 匹配的驱动。请确认浏览器已安装，并联网重试。')
+    if browser_type == 'edge':
+        print('也可以将环境变量 SE_EDGEDRIVER 设为匹配版本的 msedgedriver.exe 的完整路径。')
     sys.exit(1)
 except SessionNotCreatedException as error:
-    if 'only supports Chrome version' not in error.msg:
+    if 'only supports' not in error.msg:
         raise
-    print('Chrome 与自动选中的驱动版本仍不匹配。请联网重试，让 Selenium Manager 获取匹配版本。')
+    print(f'{browser_name} 与选中的驱动版本不匹配。请更新手动指定的驱动，或联网使用 Selenium Manager 自动匹配。')
     sys.exit(1)
 browser.maximize_window()
 
@@ -497,7 +514,8 @@ def click_next_button():
         print("题目填写已结束，请自行检查是否有遗漏，本程序不支持部分解答题等题目，请手动填写")
         print("填空题可能会有错误，请手动核查！")
         print("程序已退出，driver已关闭，请答题完成后手动关闭浏览器")
-        os.system('taskkill /im chromedriver.exe /F')
+        # 结束当前驱动进程，让分离模式下的浏览器继续打开。
+        browser.service.process.terminate()
         return False
     except Exception as e:
         print(f"点击下一题按钮失败: {e}")

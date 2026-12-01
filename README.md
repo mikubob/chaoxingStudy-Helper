@@ -16,13 +16,17 @@
 ## 快速开始（推荐）🚀
 
 1. 从 [GitHub Release](https://github.com/mikubob/chaoxingStudy-Helper/releases/latest) 下载 `ChaoxingStudy-Helper-Setup-*-x64.exe`，适用于 Windows x64。
-2. 运行安装程序，在安装向导中选择安装目录，再从开始菜单打开 ChaoxingStudy Helper。安装包已包含 Python 后端。首次启动答题浏览器时，Selenium Manager 可能需要联网获取 Chrome 和配套驱动。
+2. 运行安装程序，在安装向导中选择安装目录，再从开始菜单打开 ChaoxingStudy Helper。安装包已包含 Python 后端。首次启动答题浏览器时，Selenium Manager 可能需要联网下载配套驱动。
+
+从 v1.2.4 升级时，先退出正在运行的助手，再使用新版安装包覆盖原安装目录。用同一个 Windows 用户打开新版，即可继续使用已保存的账号和模型配置。
 
 ### 程序截图
 
  ![screenshot](screenshot.png)
 
 在桌面端的「模型服务」中选择通义千问、Ollama 或 OpenAI 兼容服务。
+
+在「浏览器」中选择 Google Chrome 或 Microsoft Edge。默认使用 Chrome，选择会随表单配置保存在本机。使用 Edge 前请确认系统已安装 Microsoft Edge。
 
 桌面端会自动加密保存表单配置，并在下次启动时恢复。各模型服务的模型名称、地址和密钥会分别保留。
 
@@ -35,13 +39,13 @@
 
 ## 从源码运行 🛠️
 
-安装 Python 依赖。程序会查找 Chrome 并通过 Selenium Manager 匹配驱动，自动匹配时跳过 PATH 上的 ChromeDriver。如果运行目录中已有配套的 `chromedriver/chrome.exe` 和 `chromedriver/chromedriver.exe`，仍可使用这两个文件。
+安装 Python 依赖。程序通过 Selenium Manager 匹配所选浏览器的驱动。Chrome 自动匹配时会跳过 PATH 上的 ChromeDriver，运行目录中已有配套的 `chromedriver/chrome.exe` 和 `chromedriver/chromedriver.exe` 时仍可使用。如果 Edge 无法自动获取驱动，可以从 [Microsoft Edge WebDriver](https://developer.microsoft.com/en-us/microsoft-edge/tools/webdriver/) 下载匹配版本，将环境变量 `SE_EDGEDRIVER` 设为 `msedgedriver.exe` 的完整路径，再启动程序。
 
 ```sh
 pip install dashscope selenium==4.31.0 requests
 ```
 
-运行 `python main.py`，按提示输入账号、密码和第一题链接，再选择服务并填写模型。也可通过参数指定配置，运行 `python main.py --help` 查看 `--provider`、`--model`、`--api-url`、`--ollama-url` 和 `--vision-model` 的用法。
+运行 `python main.py`，按提示输入账号、密码和第一题链接，再填写模型服务和浏览器配置。通过命令行参数启动时，可加上 `--browser=edge` 及其他所需参数。运行 `python main.py --help` 查看完整参数。
 
 开发桌面端时，运行 `npm ci`，再在两个终端分别运行 `npm run serve` 和 `npm run electron:serve`。
 
@@ -51,6 +55,11 @@ pip install dashscope selenium==4.31.0 requests
 
 - 目前本项目仅支持单选题、多选题、填空题和判断题的自动作答。✅ （目前仅考试模式支持填空）
 - 使用前请确保已正确配置AI模型和相关依赖。🔧
+
+## 版本 1.2.5
+
+- 桌面端可选 Google Chrome 或 Microsoft Edge，并记住浏览器选择。默认使用 Chrome。
+- 命令行支持 `--browser=edge`，可通过 Selenium Manager 自动匹配 Edge 驱动。
 
 ## 版本 1.2.4
 
